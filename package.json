@@ -1,0 +1,205 @@
+{
+  "name": "sqlinliner",
+  "displayName": "SQL Inliner",
+  "description": "Highlight and format inline SQL inside host language files.",
+  "version": "0.0.1",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.120.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:sqlinliner.formatSqlAtCursor",
+    "onCommand:sqlinliner.formatSqlInDocument"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "sqlinliner.formatSqlAtCursor",
+        "title": "SQL Inliner: Format SQL at Cursor"
+      },
+      {
+        "command": "sqlinliner.formatSqlInDocument",
+        "title": "SQL Inliner: Format All SQL in Document"
+      }
+    ],
+    "configuration": {
+      "title": "SQL Inliner",
+      "properties": {
+        "sqlinliner.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable inline SQL highlighting."
+        },
+        "sqlinliner.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "go",
+            "python",
+            "typescript",
+            "typescriptreact",
+            "javascript",
+            "javascriptreact"
+          ],
+          "description": "VS Code language IDs where SQL Inliner should scan for inline SQL. Use an empty array to scan every language."
+        },
+        "sqlinliner.patterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "regex"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "regex": {
+                "type": "string"
+              },
+              "captureGroup": {
+                "type": "number",
+                "default": 1
+              },
+              "flags": {
+                "type": "string",
+                "default": ""
+              }
+            }
+          },
+          "default": [
+            {
+              "name": "go const Query raw string",
+              "regex": "\\bconst\\s+\\w*Query\\s*=\\s*`([\\s\\S]*?)`",
+              "captureGroup": 1
+            },
+            {
+              "name": "sql tagged template",
+              "regex": "\\bsql\\s*`([\\s\\S]*?)`",
+              "captureGroup": 1
+            },
+            {
+              "name": "comment marked template",
+              "regex": "/\\*\\s*sql\\s*\\*/\\s*`([\\s\\S]*?)`",
+              "captureGroup": 1
+            },
+            {
+              "name": "comment marked string",
+              "regex": "/\\*\\s*sql\\s*\\*/\\s*([\"'])([\\s\\S]*?)\\1",
+              "captureGroup": 2
+            },
+            {
+              "name": "python sql comment triple quote",
+              "regex": "#\\s*sql\\s*\\r?\\n\\s*[rRuUfF]*([\"']{3})([\\s\\S]*?)\\1",
+              "captureGroup": 2,
+              "flags": "m"
+            }
+          ],
+          "description": "Regexes used to find inline SQL. The captured group is highlighted and formatted."
+        },
+        "sqlinliner.dialect": {
+          "type": "string",
+          "enum": [
+            "athena",
+            "bigquery",
+            "db2",
+            "flinksql",
+            "hive",
+            "mariadb",
+            "mysql",
+            "postgresql",
+            "redshift",
+            "sqlite",
+            "snowflake",
+            "transactsql",
+            "trino"
+          ],
+          "default": "postgresql",
+          "description": "SQL dialect used by node-sql-parser for inline SQL highlighting."
+        },
+        "sqlinliner.formatterCommand": {
+          "type": "string",
+          "default": "sqruff",
+          "description": "External formatter executable. SQL is passed on stdin and stdout replaces the SQL region."
+        },
+        "sqlinliner.formatterArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "fix",
+            "--config",
+            "${workspaceFolder}/.sqruff",
+            "-"
+          ],
+          "description": "Arguments passed to the external SQL formatter command."
+        },
+        "sqlinliner.highlightBackground": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "description": "Decoration background color for inline SQL. Leave null for syntax coloring only."
+        },
+        "sqlinliner.highlightBorder": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "description": "Decoration border CSS for inline SQL. Leave null for syntax coloring only."
+        }
+      }
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "sqlinliner.formatSqlAtCursor",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "sqlinliner.formatSqlInDocument",
+          "when": "editorTextFocus"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@types/vscode": "^1.120.0",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2",
+    "esbuild": "^0.27.3",
+    "eslint": "^9.39.3",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.56.1"
+  },
+  "dependencies": {
+    "node-sql-parser": "^5.4.0"
+  }
+}
