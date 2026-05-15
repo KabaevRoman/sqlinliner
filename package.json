@@ -4,6 +4,7 @@
   "description": "Highlight and format inline SQL inside host language files.",
   "version": "0.0.1",
   "license": "MIT",
+  "publisher": "rkab",
   "engines": {
     "vscode": "^1.120.0"
   },
