@@ -1,4 +1,5 @@
 # SQL Inliner
+### !!!This extension is fully vibecoded, it only tested more or less with golang and sqruff. Use with care
 
 SQL Inliner highlights SQL embedded inside other source files, adds parser-backed SQL semantic coloring inside matched regions, and can format the matched SQL without touching the surrounding code.
 

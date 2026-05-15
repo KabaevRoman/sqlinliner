@@ -5,6 +5,9 @@
   "version": "0.0.1",
   "license": "MIT",
   "publisher": "rkab",
+  "repository": {
+    "url": "https://github.com/KabaevRoman/sqlinliner"
+  },
   "engines": {
     "vscode": "^1.120.0"
   },
