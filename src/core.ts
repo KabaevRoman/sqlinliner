@@ -21,7 +21,7 @@ export interface SqlToken {
 	type: SqlTokenType;
 }
 
-export interface SqlInlinerConfigShape {
+export interface SqlWeaverConfigShape {
 	enabled: boolean;
 	languages: string[];
 	patterns: SqlPatternConfig[];
@@ -137,7 +137,7 @@ export const defaultPatterns: SqlPatternConfig[] = [
 	},
 ];
 
-export const defaultConfig: SqlInlinerConfigShape = {
+export const defaultConfig: SqlWeaverConfigShape = {
 	enabled: true,
 	languages: [
 		'go',

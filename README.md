@@ -1,7 +1,7 @@
-# SQL Inliner
+# SQL Weaver
 ### !!!This extension is fully vibecoded, it only tested more or less with golang and sqruff. Use with care
 
-SQL Inliner highlights SQL embedded inside other source files, adds parser-backed SQL semantic coloring inside matched regions, and can format the matched SQL without touching the surrounding code.
+SQL Weaver highlights SQL embedded inside other source files, adds parser-backed SQL semantic coloring inside matched regions, and can format the matched SQL without touching the surrounding code.
 
 ## Features
 
@@ -13,21 +13,21 @@ The default configuration recognizes:
 
 Use the command palette or editor context menu:
 
-- `SQL Inliner: Format SQL at Cursor`
-- `SQL Inliner: Format All SQL in Document`
+- `SQL Weaver: Format SQL at Cursor`
+- `SQL Weaver: Format All SQL in Document`
 
 ## Configuration
 
 ### Matching SQL
 
-`sqlinliner.patterns` is an array of regex matchers. Each matcher highlights and formats one capture group.
+`sqlweaver.patterns` is an array of regex matchers. Each matcher highlights and formats one capture group.
 
 Default configuration:
 
 ```json
 {
-  "sqlinliner.enabled": true,
-  "sqlinliner.languages": [
+  "sqlweaver.enabled": true,
+  "sqlweaver.languages": [
     "go",
     "python",
     "typescript",
@@ -35,7 +35,7 @@ Default configuration:
     "javascript",
     "javascriptreact"
   ],
-  "sqlinliner.patterns": [
+  "sqlweaver.patterns": [
     {
       "name": "go const Query raw string",
       "regex": "\\bconst\\s+\\w*Query\\s*=\\s*`([\\s\\S]*?)`",
@@ -63,34 +63,34 @@ Default configuration:
       "flags": "m"
     }
   ],
-  "sqlinliner.dialect": "postgresql",
-  "sqlinliner.formatterCommand": "sqruff",
-  "sqlinliner.formatterArgs": ["fix", "--config", "${workspaceFolder}/.sqruff", "-"],
-  "sqlinliner.highlightBackground": null,
-  "sqlinliner.highlightBorder": null
+  "sqlweaver.dialect": "postgresql",
+  "sqlweaver.formatterCommand": "sqruff",
+  "sqlweaver.formatterArgs": ["fix", "--config", "${workspaceFolder}/.sqruff", "-"],
+  "sqlweaver.highlightBackground": null,
+  "sqlweaver.highlightBorder": null
 }
 ```
 
 ### Formatting
 
-SQL Inliner formats through an external command. Configure the formatter executable and arguments:
+SQL Weaver formats through an external command. Configure the formatter executable and arguments:
 
 ```json
 {
-  "sqlinliner.formatterCommand": "sql-formatter",
-  "sqlinliner.formatterArgs": ["--language", "postgresql"]
+  "sqlweaver.formatterCommand": "sql-formatter",
+  "sqlweaver.formatterArgs": ["--language", "postgresql"]
 }
 ```
 
-SQL Inliner sends the SQL region to the formatter on stdin and replaces it with stdout.
+SQL Weaver sends the SQL region to the formatter on stdin and replaces it with stdout.
 Formatter commands run from the current workspace folder. `formatterArgs` supports `${workspaceFolder}` and `${file}`.
 
 Sqruff example:
 
 ```json
 {
-  "sqlinliner.formatterCommand": "sqruff",
-  "sqlinliner.formatterArgs": ["fix", "--config", "${workspaceFolder}/.sqruff", "-"]
+  "sqlweaver.formatterCommand": "sqruff",
+  "sqlweaver.formatterArgs": ["fix", "--config", "${workspaceFolder}/.sqruff", "-"]
 }
 ```
 
@@ -108,11 +108,11 @@ param_style = colon
 
 ### Dialects
 
-Inline highlighting is powered by `node-sql-parser`. Configure the SQL dialect with `sqlinliner.dialect`:
+Inline highlighting is powered by `node-sql-parser`. Configure the SQL dialect with `sqlweaver.dialect`:
 
 ```json
 {
-  "sqlinliner.dialect": "postgresql"
+  "sqlweaver.dialect": "postgresql"
 }
 ```
 
@@ -120,14 +120,14 @@ Supported values include `mysql`, `postgresql`, `sqlite`, `bigquery`, `mariadb`,
 
 ## Settings
 
-- `sqlinliner.enabled`: Enable or disable highlighting.
-- `sqlinliner.languages`: VS Code language IDs to scan. Empty means all languages.
-- `sqlinliner.patterns`: Regex matchers for inline SQL regions.
-- `sqlinliner.dialect`: SQL dialect used by `node-sql-parser`.
-- `sqlinliner.formatterCommand`: External formatter executable.
-- `sqlinliner.formatterArgs`: Arguments for the external formatter.
-- `sqlinliner.highlightBackground`: Optional decoration background. Defaults to no background.
-- `sqlinliner.highlightBorder`: Optional decoration border. Defaults to no border.
+- `sqlweaver.enabled`: Enable or disable highlighting.
+- `sqlweaver.languages`: VS Code language IDs to scan. Empty means all languages.
+- `sqlweaver.patterns`: Regex matchers for inline SQL regions.
+- `sqlweaver.dialect`: SQL dialect used by `node-sql-parser`.
+- `sqlweaver.formatterCommand`: External formatter executable.
+- `sqlweaver.formatterArgs`: Arguments for the external formatter.
+- `sqlweaver.highlightBackground`: Optional decoration background. Defaults to no background.
+- `sqlweaver.highlightBorder`: Optional decoration border. Defaults to no border.
 
 ## Known Limitations
 

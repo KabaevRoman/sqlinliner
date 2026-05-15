@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
-import { defaultConfig, SqlInlinerConfigShape } from './core';
+import { defaultConfig, SqlWeaverConfigShape } from './core';
 
-export type SqlInlinerConfig = SqlInlinerConfigShape;
+export type SqlWeaverConfig = SqlWeaverConfigShape;
 
-export function getConfig(): SqlInlinerConfig {
-	const config = vscode.workspace.getConfiguration('sqlinliner');
+export function getConfig(): SqlWeaverConfig {
+	const config = vscode.workspace.getConfiguration('sqlweaver');
 
 	return {
 		enabled: config.get('enabled', defaultConfig.enabled),

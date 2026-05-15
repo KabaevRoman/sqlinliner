@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { spawn } from 'node:child_process';
 import { findSqlRegions, SqlRegion, tokenizeSql } from './core';
-import { getConfig, SqlInlinerConfig } from './config';
+import { getConfig, SqlWeaverConfig } from './config';
 
 const decorationThrottleMs = 150;
 const tokenTypes = ['comment', 'function', 'keyword', 'number', 'operator', 'property', 'string', 'type', 'variable'];
@@ -21,7 +21,7 @@ export function activate(context: vscode.ExtensionContext) {
 	activeEditor = vscode.window.activeTextEditor;
 	decorationType = createDecorationType();
 	semanticTokensEmitter = new vscode.EventEmitter<void>();
-	outputChannel = vscode.window.createOutputChannel('SQL Inliner');
+	outputChannel = vscode.window.createOutputChannel('SQL Weaver');
 
 	context.subscriptions.push(
 		decorationType,
@@ -35,8 +35,8 @@ export function activate(context: vscode.ExtensionContext) {
 			new SqlSemanticTokensProvider(semanticTokensEmitter),
 			semanticTokensLegend,
 		),
-		vscode.commands.registerCommand('sqlinliner.formatSqlAtCursor', formatSqlAtCursor),
-		vscode.commands.registerCommand('sqlinliner.formatSqlInDocument', formatSqlInDocument),
+		vscode.commands.registerCommand('sqlweaver.formatSqlAtCursor', formatSqlAtCursor),
+		vscode.commands.registerCommand('sqlweaver.formatSqlInDocument', formatSqlInDocument),
 		vscode.window.onDidChangeActiveTextEditor((editor) => {
 			activeEditor = editor;
 			scheduleDecorations();
@@ -47,7 +47,7 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 		}),
 		vscode.workspace.onDidChangeConfiguration((event) => {
-			if (event.affectsConfiguration('sqlinliner')) {
+			if (event.affectsConfiguration('sqlweaver')) {
 				decorationType?.dispose();
 				decorationType = createDecorationType();
 				context.subscriptions.push(decorationType);
@@ -139,7 +139,7 @@ async function formatSqlInDocument() {
 async function replaceFormattedRegions(
 	editor: vscode.TextEditor,
 	regions: SqlRegion[],
-	config: SqlInlinerConfig,
+	config: SqlWeaverConfig,
 	formatterContext: FormatterContext,
 ) {
 	const replacements = await Promise.all(regions.map(async (region) => ({
@@ -160,13 +160,13 @@ async function replaceFormattedRegions(
 	});
 }
 
-async function runFormatter(sql: string, config: SqlInlinerConfig, formatterContext: FormatterContext): Promise<string> {
+async function runFormatter(sql: string, config: SqlWeaverConfig, formatterContext: FormatterContext): Promise<string> {
 	return formatWithCommand(sql, config, formatterContext);
 }
 
-async function formatWithCommand(sql: string, config: SqlInlinerConfig, formatterContext: FormatterContext): Promise<string> {
+async function formatWithCommand(sql: string, config: SqlWeaverConfig, formatterContext: FormatterContext): Promise<string> {
 	if (!config.formatterCommand) {
-		vscode.window.showErrorMessage('Set sqlinliner.formatterCommand before using the command formatter.');
+		vscode.window.showErrorMessage('Set sqlweaver.formatterCommand before using the command formatter.');
 		return sql;
 	}
 
@@ -243,11 +243,11 @@ function formatCommandForMessage(command: string, args: string[]): string {
 	return `[${[command, ...args].join(' ')}]`;
 }
 
-function getRegions(document: vscode.TextDocument, config: SqlInlinerConfig): SqlRegion[] {
+function getRegions(document: vscode.TextDocument, config: SqlWeaverConfig): SqlRegion[] {
 	return findSqlRegions(document.getText(), config.patterns);
 }
 
-function isSupportedLanguage(document: vscode.TextDocument, config: SqlInlinerConfig): boolean {
+function isSupportedLanguage(document: vscode.TextDocument, config: SqlWeaverConfig): boolean {
 	return config.languages.length === 0 || config.languages.includes(document.languageId);
 }
 

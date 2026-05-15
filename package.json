@@ -1,12 +1,12 @@
 {
-  "name": "sqlinliner",
-  "displayName": "SQL Inliner",
+  "name": "sqlweaver",
+  "displayName": "SQL Weaver",
   "description": "Highlight and format inline SQL inside host language files.",
   "version": "0.0.1",
   "license": "MIT",
   "publisher": "rkab",
   "repository": {
-    "url": "https://github.com/KabaevRoman/sqlinliner"
+    "url": "https://github.com/KabaevRoman/sqlweaver"
   },
   "engines": {
     "vscode": "^1.120.0"
@@ -16,30 +16,30 @@
   ],
   "activationEvents": [
     "onStartupFinished",
-    "onCommand:sqlinliner.formatSqlAtCursor",
-    "onCommand:sqlinliner.formatSqlInDocument"
+    "onCommand:sqlweaver.formatSqlAtCursor",
+    "onCommand:sqlweaver.formatSqlInDocument"
   ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "sqlinliner.formatSqlAtCursor",
-        "title": "SQL Inliner: Format SQL at Cursor"
+        "command": "sqlweaver.formatSqlAtCursor",
+        "title": "SQL Weaver: Format SQL at Cursor"
       },
       {
-        "command": "sqlinliner.formatSqlInDocument",
-        "title": "SQL Inliner: Format All SQL in Document"
+        "command": "sqlweaver.formatSqlInDocument",
+        "title": "SQL Weaver: Format All SQL in Document"
       }
     ],
     "configuration": {
-      "title": "SQL Inliner",
+      "title": "SQL Weaver",
       "properties": {
-        "sqlinliner.enabled": {
+        "sqlweaver.enabled": {
           "type": "boolean",
           "default": true,
           "description": "Enable inline SQL highlighting."
         },
-        "sqlinliner.languages": {
+        "sqlweaver.languages": {
           "type": "array",
           "items": {
             "type": "string"
@@ -52,9 +52,9 @@
             "javascript",
             "javascriptreact"
           ],
-          "description": "VS Code language IDs where SQL Inliner should scan for inline SQL. Use an empty array to scan every language."
+          "description": "VS Code language IDs where SQL Weaver should scan for inline SQL. Use an empty array to scan every language."
         },
-        "sqlinliner.patterns": {
+        "sqlweaver.patterns": {
           "type": "array",
           "items": {
             "type": "object",
@@ -108,7 +108,7 @@
           ],
           "description": "Regexes used to find inline SQL. The captured group is highlighted and formatted."
         },
-        "sqlinliner.dialect": {
+        "sqlweaver.dialect": {
           "type": "string",
           "enum": [
             "athena",
@@ -128,12 +128,12 @@
           "default": "postgresql",
           "description": "SQL dialect used by node-sql-parser for inline SQL highlighting."
         },
-        "sqlinliner.formatterCommand": {
+        "sqlweaver.formatterCommand": {
           "type": "string",
           "default": "sqruff",
           "description": "External formatter executable. SQL is passed on stdin and stdout replaces the SQL region."
         },
-        "sqlinliner.formatterArgs": {
+        "sqlweaver.formatterArgs": {
           "type": "array",
           "items": {
             "type": "string"
@@ -146,7 +146,7 @@
           ],
           "description": "Arguments passed to the external SQL formatter command."
         },
-        "sqlinliner.highlightBackground": {
+        "sqlweaver.highlightBackground": {
           "type": [
             "string",
             "null"
@@ -154,7 +154,7 @@
           "default": null,
           "description": "Decoration background color for inline SQL. Leave null for syntax coloring only."
         },
-        "sqlinliner.highlightBorder": {
+        "sqlweaver.highlightBorder": {
           "type": [
             "string",
             "null"
@@ -167,11 +167,11 @@
     "menus": {
       "editor/context": [
         {
-          "command": "sqlinliner.formatSqlAtCursor",
+          "command": "sqlweaver.formatSqlAtCursor",
           "when": "editorTextFocus"
         },
         {
-          "command": "sqlinliner.formatSqlInDocument",
+          "command": "sqlweaver.formatSqlInDocument",
           "when": "editorTextFocus"
         }
       ]
